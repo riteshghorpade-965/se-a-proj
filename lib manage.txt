@@ -1,0 +1,64 @@
+# Library Borrowing Management System
+
+library = {}      # Stores book_name : total_quantity
+borrow_records = {}  # Stores student_name : book_name
+
+def add_book():
+    book = input("Enter Book Name: ")
+    qty = int(input("Enter Quantity: "))
+    library[book] = library.get(book, 0) + qty
+    print("Book Added Successfully!\n")
+
+def borrow_book():
+    student = input("Enter Student Name: ")
+    book = input("Enter Book Name: ")
+
+    if book in library and library[book] > 0:
+        library[book] -= 1
+        borrow_records[student] = book
+        print(student, "borrowed", book, "\n")
+    else:
+        print("Book Not Available!\n")
+
+def return_book():
+    student = input("Enter Student Name: ")
+    if student in borrow_records:
+        book = borrow_records[student]
+        library[book] += 1
+        del borrow_records[student]
+        print(student, "returned", book, "\n")
+    else:
+        print("No record found!\n")
+
+def display_records():
+    if borrow_records:
+        print("\nBorrow Records:")
+        for student, book in borrow_records.items():
+            print(student, "→", book)
+    else:
+        print("No borrow records found!")
+    print()
+
+while True:
+    print("===== Library Borrow System =====")
+    print("1. Add Book")
+    print("2. Borrow Book")
+    print("3. Return Book")
+    print("4. Display Borrow Records")
+    print("5. Exit")
+
+    choice = int(input("Enter Choice: "))
+
+    if choice == 1:
+        add_book()
+    elif choice == 2:
+        borrow_book()
+    elif choice == 3:
+        return_book()
+    elif choice == 4:
+        display_records()
+    elif choice == 5:
+        print("Exiting... Thank You!")
+        break
+    else:
+        print("Invalid Choice!\n")
