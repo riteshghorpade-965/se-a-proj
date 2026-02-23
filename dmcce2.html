@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Hasse Visualizer</title>
+<style>
+
+/* ===== BACKGROUND ===== */
+body{
+    margin:0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg,#667eea,#764ba2);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:#333;
+}
+
+/* ===== MAIN CARD ===== */
+.card{
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(14px);
+    padding:30px;
+    border-radius:20px;
+    box-shadow:0 20px 40px rgba(0,0,0,0.25);
+    width:720px;
+    text-align:center;
+}
+
+/* ===== TITLE ===== */
+h1{
+    margin-top:0;
+    color:white;
+    letter-spacing:1px;
+}
+
+/* ===== INPUTS ===== */
+.input-group{
+    margin:15px 0;
+}
+
+input{
+    padding:10px 14px;
+    border-radius:8px;
+    border:none;
+    margin:5px;
+    font-size:14px;
+    outline:none;
+    width:200px;
+}
+
+/* ===== BUTTON ===== */
+button{
+    padding:10px 20px;
+    border:none;
+    border-radius:8px;
+    background: linear-gradient(135deg,#00c6ff,#0072ff);
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.25s;
+}
+
+button:hover{
+    transform: translateY(-2px) scale(1.05);
+    box-shadow:0 8px 20px rgba(0,0,0,0.25);
+}
+
+/* ===== SVG ===== */
+svg{
+    background:white;
+    border-radius:14px;
+    margin-top:20px;
+}
+
+/* ===== NODES ===== */
+.node{
+    fill:#ff6b6b;
+    stroke:#b91c1c;
+    stroke-width:2;
+    transition:0.25s;
+}
+
+.node:hover{
+    fill:#ff3b3b;
+    transform:scale(1.1);
+}
+
+.label{
+    fill:white;
+    font-size:12px;
+    font-weight:bold;
+    text-anchor:middle;
+    dominant-baseline:middle;
+}
+
+.edge{
+    stroke:#444;
+    stroke-width:2;
+}
+
+.footer{
+    color:white;
+    font-size:12px;
+    margin-top:10px;
+    opacity:0.8;
+}
+
+</style>
+</head>
+<body>
+
+<div class="card">
+    <h1>✨ Hasse Diagram Visualizer</h1>
+
+    <div class="input-group">
+        <input id="setInput" placeholder="Set: 1,2,3,4,6,12">
+        <input id="divisor" type="number" placeholder="Divisible by">
+        <br>
+        <button onclick="generate()">Generate</button>
+    </div>
+
+    <svg id="hasse" width="650" height="380"></svg>
+
+    <div class="footer">Made for Discrete Mathematics 🚀</div>
+</div>
+
+<script>
+function divides(a,b){ return b % a === 0; }
+
+function level(n){
+    let c=0,t=n;
+    for(let i=2;i<=t;i++){
+        while(t%i===0){ c++; t/=i; }
+    }
+    return c;
+}
+
+function generate(){
+    const svg=document.getElementById("hasse");
+    svg.innerHTML="";
+
+    let arr=document.getElementById("setInput").value
+        .split(",")
+        .map(x=>parseInt(x.trim()))
+        .filter(x=>!isNaN(x));
+
+    const k=parseInt(document.getElementById("divisor").value);
+    if(!arr.length||isNaN(k)){ alert("Enter valid input"); return; }
+
+    arr=arr.filter(x=>x%k===0).sort((a,b)=>a-b);
+    if(!arr.length){ alert("No elements divisible"); return; }
+
+    let levels={};
+    arr.forEach(v=>{
+        let l=level(v);
+        if(!levels[l]) levels[l]=[];
+        levels[l].push(v);
+    });
+
+    const keys=Object.keys(levels).map(Number).sort((a,b)=>a-b);
+    let pos={}, W=650,H=360,gapY=H/(keys.length+1);
+
+    keys.forEach((lv,i)=>{
+        let row=levels[lv];
+        let gapX=W/(row.length+1);
+        row.forEach((v,j)=>{
+            pos[v]={x:gapX*(j+1),y:H-gapY*(i+1)};
+        });
+    });
+
+    // edges
+    for(let i=0;i<arr.length;i++){
+        for(let j=0;j<arr.length;j++){
+            if(arr[i]<arr[j] && divides(arr[i],arr[j])){
+                let covered=false;
+                for(let m=0;m<arr.length;m++){
+                    if(arr[i]<arr[m] && arr[m]<arr[j] &&
+                       divides(arr[i],arr[m]) && divides(arr[m],arr[j])){
+                        covered=true; break;
+                    }
+                }
+                if(!covered){
+                    let p1=pos[arr[i]],p2=pos[arr[j]];
+                    svg.innerHTML+=`<line class="edge" x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}"/>`;
+                }
+            }
+        }
+    }
+
+    // nodes
+    arr.forEach(v=>{
+        let p=pos[v];
+        svg.innerHTML+=`
+            <circle class="node" cx="${p.x}" cy="${p.y}" r="20"/>
+            <text class="label" x="${p.x}" y="${p.y}">${v}</text>
+        `;
+    });
+}
+</script>
+
+</body>
+</html>
